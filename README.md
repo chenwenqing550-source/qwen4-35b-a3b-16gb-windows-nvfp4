@@ -4,6 +4,11 @@
 >
 > Reproducible production tuning, Windows WDDM zero-paging methodology, client anti-truncation templates, and verified `sm_89` (Ada Lovelace) + Zen3 AVX2 source patches for running **Qwen4-35B-A3B (NVFP4-DQ8 + DFlash2, 512K elastic KV, dynamic GPU vision)** at **100% lossless** quality on a **16 GB consumer NVIDIA GPU under Windows 11**.
 
+> [!IMPORTANT]
+> **Read Before Picking an Engine Version / 版本选择必读（别一开始就盲走旧基线！）**
+> - **RTX 50 Series (Blackwell `sm_120`: 5060 Ti / 5070 / 5070 Ti / 5080 / 5090)**: **Do NOT use this repo's older `Basalt-Ada` (`0.5.7`-base) C++ patch.** Go straight to upstream [**jesdga95/basalt `v0.7.1+`**](https://github.com/jesdga95/basalt) (native hardware FP4 Tensor Cores, solo DFlash2 overlap, faster startup — e.g. RTX 5070 Ti Windows reaches `264–440 tok/s`). You only need this repo's **Windows WDDM tuning, startup flags, `--answer-room 24576`, client config, and `qwen.py` effort patch**.
+> - **RTX 40 Series (Ada Lovelace `sm_89`: 4060 Ti 16GB / 4070 Ti Super / 4080 / 4090)**: Upstream `jesdga95/basalt v0.7.1` currently compiles main kernels strictly for `sm_120`/`sm_121` and cannot run natively on `sm_89`. Check [**KurrynDev13/Basalt-Ada**](https://github.com/KurrynDev13/Basalt-Ada) first — **if it has already rebased onto `v0.7.1+` with `sm_89` NVFP4 support, use that newer build**; otherwise use our verified patch against base `62009584` (`patches/basalt-ada-sm89-nvfp4-zen3.patch`) or backport the `v0.7.1` solo DFlash2 commits listed in [`docs/UPSTREAM_AND_PATCHES.md`](docs/UPSTREAM_AND_PATCHES.md#4-roadmap-potential-backports-from-upstream-basalt-v071-to-sm_89).
+
 ---
 
 ## Headline Measured Results (External RTX 4060 Ti 16GB · PCIe 3.0 x4 · Windows 11)

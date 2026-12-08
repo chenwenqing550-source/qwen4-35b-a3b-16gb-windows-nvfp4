@@ -1,5 +1,10 @@
 > **仓库导航**：[README](../README.md) | [完整基准与消融数据](BENCHMARKS.md) | [上游关系与编译补丁说明](UPSTREAM_AND_PATCHES.md) | [补丁包](../patches/COMMIT_MANIFEST.md) | [脱敏脚本](../scripts/start-qwen4-nvfp4.ps1)
 
+> [!IMPORTANT]
+> **版本选择先看这条（别一开始就盲目走旧基线！）**
+> - **RTX 50 系显卡（Blackwell `sm_120`：5060 Ti / 5070 / 5070 Ti / 5080 / 5090）**：**请直接用官方上游最新 [`jesdga95/basalt v0.7.1+`](https://github.com/jesdga95/basalt)**（原生硬件 FP4 Tensor Core + 0.7.1 单流 DFlash2 并行重叠，5070 Ti Windows 实测 `264–440 tok/s`），**不要用本仓面向 40 系旧基线的 C++ 补丁**；直接复用本文的 Windows WDDM 零换页调优、启动参数、`--answer-room 24576`、客户端配置和 `qwen.py` 修复即可。
+> - **RTX 40 系显卡（Ada `sm_89`：4060 Ti 16G / 4070 Ti Super / 4080 / 4090）**：官方上游 `v0.7.1` 硬锁 `sm_120/121` 无法直接在 40 系编译，需走 [`KurrynDev13/Basalt-Ada`](https://github.com/KurrynDev13/Basalt-Ada)。**请先查看 `Basalt-Ada` 最新 `main` 是否已合入 `v0.7.1+` 与 `sm_89` NVFP4 支持**——若已合入优先用新版；若尚未合入，再使用本仓基于 `62009584` 验证过的 `patches/basalt-ada-sm89-nvfp4-zen3.patch`（并可参考 [UPSTREAM_AND_PATCHES.md](UPSTREAM_AND_PATCHES.md) 继续反向移植 `0.7.1` 的 4 项单流 DFlash2 优化）。
+
 # Qwen4-35B-A3B（NVFP4-DQ8 + Basalt）16GB 显存 Windows 100% 无损极致优化与部署指南
 
 > **适用目标**：在消费级 **16GB 显存 NVIDIA 显卡 + 64GB 内存 + Windows 11 原生环境**下，以 **100% 无损输出** 运行 `Qwen4-35B-A3B`（完整多模态 + `512K`/`1M` 弹性长上下文 + 动态 GPU 识图 + DFlash2 投机解码），榨干硬件物理极限并彻底规避 Windows WDDM 隐式换页崩盘。
