@@ -1,0 +1,26 @@
+diff --git a/serve/models/qwen.py b/serve/models/qwen.py
+index 26d55d26..1ef5c6b6 100644
+--- a/serve/models/qwen.py
++++ b/serve/models/qwen.py
+@@ -20,8 +20,21 @@ class Qwen(Dialect):
+             "supports_system_role": True, "supports_preserve_reasoning": True}
+ 
+     def template(self, source):
++        self._native_high = "'high'" in source or '"high"' in source
++        self._native_medium = "'medium'" in source or '"medium"' in source
+         return frontend.ChatTemplate(source)
+ 
++    def effort_level(self, level):
++        if isinstance(level, int):
++            raise ValueError(f"unknown reasoning effort {level!r}: use none, low, medium, high or max")
++        if getattr(self, "_native_high", False):
++            if level == "max":
++                return "xhigh"
++            if level == "medium" and not getattr(self, "_native_medium", False):
++                return "high"
++            return level
++        return super().effort_level(level)
++
+     def parser(self, thinking, tools, stream_tools=True):
+         return frontend.OutputParser(thinking=thinking, tools=tools, stream_tools=stream_tools)
+ 

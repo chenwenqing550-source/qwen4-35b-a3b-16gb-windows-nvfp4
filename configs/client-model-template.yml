@@ -1,0 +1,60 @@
+# OpenAI-Compatible Client Model Configuration Template for Qwen4-35B-A3B (NVFP4-DQ8 + Basalt)
+#
+# Notes:
+# - Pair `maxTokens: 65536` with Basalt server `--answer-room 24576`:
+#   allows up to 40,960 thinking tokens while guaranteeing 24,576 tokens for the final reply / tool calls.
+# - Qwen4-35B-A3B native chat_template supports: off / low / high / xhigh (default: high).
+# - Apply `patches/qwen_native_high_effort.patch` so `high` stays native `high` instead of being remapped to `xhigh`.
+
+provider:
+  id: qwen4-local
+  displayName: Qwen4-35B-A3B (Local NVFP4-DQ8)
+  api: openai-completions
+  baseURL: http://127.0.0.1:18204/v1
+  apiKeyEnv: BASALT_API_KEY
+  streamIdleTimeoutMs: 900000
+  timeoutMs: 1800000
+  models:
+    - id: qwen4-35b-a3b-heretic-nvfp4-dq8
+      name: Qwen4-35B-A3B (NVFP4-DQ8 · 256K)
+      contextWindow: 262144
+      maxTokens: 65536
+      input:
+        - text
+        - image
+      reasoningEfforts:
+        off: off
+        low: low
+        high: high
+        xhigh: xhigh
+
+    - id: qwen4-35b-a3b-heretic-nvfp4-dq8-512k
+      name: Qwen4-35B-A3B (NVFP4-DQ8 · 512K)
+      contextWindow: 524288
+      maxTokens: 65536
+      input:
+        - text
+        - image
+      reasoningEfforts:
+        off: off
+        low: low
+        high: high
+        xhigh: xhigh
+
+    - id: qwen4-35b-a3b-heretic-nvfp4-dq8-1m
+      name: Qwen4-35B-A3B (NVFP4-DQ8 · 1M)
+      contextWindow: 1048576
+      maxTokens: 65536
+      input:
+        - text
+        - image
+      reasoningEfforts:
+        off: off
+        low: low
+        high: high
+        xhigh: xhigh
+
+defaultSelection:
+  provider: qwen4-local
+  model: qwen4-35b-a3b-heretic-nvfp4-dq8-512k
+  reasoningEffort: high

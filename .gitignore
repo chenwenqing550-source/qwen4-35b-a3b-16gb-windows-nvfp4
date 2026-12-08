@@ -1,0 +1,27 @@
+# Model packs & weights (never commit)
+*.basalt
+*.gguf
+*.safetensors
+*.bin
+*.prof
+
+# Binaries & CUDA DLLs
+*.exe
+*.dll
+*.lib
+*.obj
+*.pdb
+
+# Secrets & local runtime files
+.env
+.env.*
+*.log
+*.bak
+*.bak-*
+owner.json
+service.lock
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+build/
