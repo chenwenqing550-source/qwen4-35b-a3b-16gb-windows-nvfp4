@@ -21,11 +21,12 @@
 
 ## 2. Included Patches Explained
 
-### Patch A (All GPUs — Pure Python): `patches/qwen_native_high_effort.patch`
+### Patch A (For `Basalt-Ada` — Pure Python, Submitted as [PR #6](https://github.com/KurrynDev13/Basalt-Ada/pull/6)): `patches/qwen_native_high_effort.patch`
 
-- **Problem solved**: The real `Qwen4-35B-A3B` embedded Jinja chat template supports four native effort levels: `off`, `low`, `high` (its native balanced default), and `xhigh`. However, Basalt's base `Dialect.effort_level()` maps **both** `high` and `max`/`xhigh` to `xhigh`, forcing extreme overthinking even when the user selects `high`, while sending `medium` throws HTTP 400.
-- **Fix**: Overrides `Qwen.template()` and `Qwen.effort_level()` in `serve/models/qwen.py` to inspect whether the loaded template natively defines `'high'`; if so, passes `high -> high`, `max -> xhigh`, and gracefully aliases `medium -> high` (zero breaking change on older templates that only have `xhigh/medium/low`).
-- **Verification**: `python -m unittest serve.tests.test_reasoning_effort` — **23/23 PASS**, plus live HTTP 200 verification on `high`, `xhigh`, `low`, and `medium`.
+- **Scope note**: Upstream `jesdga95/basalt v0.7.1+` already ships a dedicated `serve/models/qwen4.py` dialect that handles this natively, so **RTX 50-series users on upstream `v0.7.1+` do NOT need this patch**. It applies to `KurrynDev13/Basalt-Ada` until `qwen4.py` is ported (submitted upstream as https://github.com/KurrynDev13/Basalt-Ada/pull/6).
+- **Problem solved**: The real `Qwen4-35B-A3B` embedded Jinja chat template supports four native effort levels: `off`, `low`, `high` (its native balanced default), and `xhigh`. On `Basalt-Ada`, `Qwen(Dialect)` inherits `Dialect.effort_level()` which maps **both** `high` and `max`/`xhigh` to `xhigh` (making native `high` unreachable), while `medium` or Anthropic `thinking.budget_tokens` in `2049..8192` fails with HTTP 400 (`Unexpected reasoning effort medium`).
+- **Fix**: Overrides `Qwen.template()` and `Qwen.effort_level()` in `serve/models/qwen.py` to inspect whether the loaded template natively defines `'high'`; if so, passes `high -> high`, `max -> xhigh`, and gracefully aliases `medium -> high` (matching upstream `Qwen4.effort_level` semantics with zero breaking change on older templates).
+- **Verification**: `python -m unittest serve.tests.test_reasoning_effort serve.tests.test_thinking_budget_dialects` — **33/33 PASS**, plus live HTTP 200 verification on `high`, `xhigh`, `low`, and `medium`.
 
 ### Patch B (RTX 40 Series `sm_89` + AVX2 CPUs): `patches/basalt-ada-sm89-nvfp4-zen3.patch`
 
